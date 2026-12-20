@@ -28,7 +28,7 @@ SITE_URL = ""                   # ex.: https://www.o-seu-dominio (sem barra fina
 [[d1_databases]]
 binding = "DB"
 database_name = "avalga-db"
-database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+database_id = "d7da34da-ba1d-43dd-ae80-cc6b02fb62d0"
 migrations_dir = "migrations"
 
 # Ficheiros: imagens públicas e projectos vendidos (privados). Criado por: npm run cf:setup
