@@ -19,10 +19,10 @@ run_worker_first = ["/api/*"]
 ENVIRONMENT = "production"
 PAYMENTS_PROVIDER = "netshop"
 NETSHOP_WALLET_ID = ""          # Wallet ID da NetShop (6 dígitos)
-GOOGLE_CLIENT_ID = ""           # opcional: início de sessão com Google
+GOOGLE_CLIENT_ID = "210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com"           # opcional: início de sessão com Google
 EMAIL_PROVIDER = ""             # "resend" quando o envio de emails estiver configurado
-EMAIL_FROM = ""                 # ex.: AVALGA <no-reply@o-seu-dominio>
-SITE_URL = ""                   # ex.: https://www.o-seu-dominio (sem barra final)
+EMAIL_FROM = "no-replay@avalga.com"                 # ex.: AVALGA <no-reply@o-seu-dominio>
+SITE_URL = "https://www.avalga.neltonbenedito1.workers.dev"                   # ex.: https://www.o-seu-dominio (sem barra final)
 
 # Base de dados (D1). O id é preenchido por: npm run cf:setup
 [[d1_databases]]
