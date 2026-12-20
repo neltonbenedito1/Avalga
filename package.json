@@ -1,0 +1,44 @@
+{
+  "name": "avalga",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "api:dev": "wrangler dev worker/index.ts --local",
+    "db:init": "wrangler d1 migrations apply avalga-db --local",
+    "deploy": "npm run predeploy && npm run build && wrangler deploy",
+    "seed:make": "node scripts/make-seed.ts > seed/demo.sql",
+    "db:seed": "wrangler d1 execute avalga-db --local --file=seed/demo.sql",
+    "r2:seed": "wrangler r2 object put avalga-files/private/demo/sample.pdf --file=seed/sample.pdf --local && wrangler r2 object put avalga-files/private/demo/sample.dwg --file=seed/sample.dwg --local && wrangler r2 object put avalga-files/private/demo/sample-3d.jpg --file=public/img/hero.jpg --local",
+    "setup:local": "npm run db:init && npm run db:seed && npm run r2:seed",
+    "db:init:remote": "wrangler d1 migrations apply avalga-db --remote",
+    "typecheck": "tsc -p . && tsc -p worker",
+    "cf:setup": "node scripts/cf-setup.mjs",
+    "predeploy": "node scripts/predeploy-check.mjs",
+    "deploy:dry": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry",
+    "logs": "wrangler tail"
+  },
+  "dependencies": {
+    "@fontsource/comfortaa": "^5.0.0",
+    "@fontsource/roboto": "^5.0.0",
+    "hono": "^4.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241112.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

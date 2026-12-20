@@ -1,0 +1,47 @@
+# AVALGA · configuração do Cloudflare Workers (site + API + administração num só Worker)
+name = "avalga"
+main = "worker/index.ts"
+compatibility_date = "2025-01-01"
+
+[observability]
+enabled = true
+
+# Site (React) servido como ficheiros estáticos; só /api/* passa pelo Worker
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Variáveis públicas (os SEGREDOS não vão aqui: ver docs/DEPLOY.md).
+# Em desenvolvimento local estes valores são substituídos pelo ficheiro .dev.vars.
+[vars]
+ENVIRONMENT = "production"
+PAYMENTS_PROVIDER = "netshop"
+NETSHOP_WALLET_ID = ""          # Wallet ID da NetShop (6 dígitos)
+GOOGLE_CLIENT_ID = ""           # opcional: início de sessão com Google
+EMAIL_PROVIDER = ""             # "resend" quando o envio de emails estiver configurado
+EMAIL_FROM = ""                 # ex.: AVALGA <no-reply@o-seu-dominio>
+SITE_URL = ""                   # ex.: https://www.o-seu-dominio (sem barra final)
+
+# Base de dados (D1). O id é preenchido por: npm run cf:setup
+[[d1_databases]]
+binding = "DB"
+database_name = "avalga-db"
+database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+migrations_dir = "migrations"
+
+# Ficheiros: imagens públicas e projectos vendidos (privados). Criado por: npm run cf:setup
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "avalga-files"
+
+# Tarefa agendada: reenvio de emails, confirmação de pagamentos pendentes e câmbio
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Domínio próprio (descomente depois de adicionar o domínio à Cloudflare):
+# routes = [
+#   { pattern = "www.o-seu-dominio.com", custom_domain = true },
+#   { pattern = "o-seu-dominio.com", custom_domain = true },
+# ]

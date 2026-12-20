@@ -1,0 +1,10 @@
+ENVIRONMENT=development
+PAYMENTS_PROVIDER=mock
+GOOGLE_CLIENT_ID=
+EMAIL_PROVIDER=console
+SITE_URL=http://localhost:5173
+# Para testar a NetShop localmente (a NetShop não tem ambiente de testes: use o mínimo, 10 MT):
+# PAYMENTS_PROVIDER=netshop
+# NETSHOP_API_KEY=ns_live_...
+# NETSHOP_WALLET_ID=123456
+# NETSHOP_WEBHOOK_SECRET=...
