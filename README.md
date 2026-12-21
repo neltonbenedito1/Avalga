@@ -16,4 +16,4 @@ Especificação: `docs/ESPECIFICACAO.md`.
 
 ## Publicar na Cloudflare
 Guia completo em `docs/DEPLOY.md`. Resumo: `npm install` → `npx wrangler login` → `npm run cf:setup` → `npm run db:init:remote` → segredos (`wrangler secret put …`) → `npm run deploy`.
-Pagamentos (NetShop): `docs/PAGAMENTOS.md`. Verificações: `npm run typecheck`.
+Pagamentos (PAY · pay.co.mz): `docs/PAGAMENTOS.md`. Verificações: `npm run typecheck`.

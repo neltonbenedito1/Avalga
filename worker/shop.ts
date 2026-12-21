@@ -76,7 +76,7 @@ async function startPayment(c: Context<Env>, orderId: string, method: string, ph
   await c.env.DB.prepare(`INSERT INTO payments (id, order_id, provider, method, amount_minor, currency, charged_minor, charged_currency) VALUES (?,?,?,?,?,?,?,?)`).bind(payId, orderId, provider.id, method, o.due, o.currency, charged, chargedCur).run();
   const urls = await gatewayUrls(c.env, new URL(c.req.url).origin, provider.id, o.number); // callback e retorno configurados na administração
   try {
-    const r = await provider.init({ orderNumber: o.number, paymentId: payId, email: c.get("customer").email, amountMinor: charged, currency: chargedCur, method: method as Method, phone, returnUrl: urls.ret, webhookUrl: urls.callback }, c.env);
+    const r = await provider.init({ orderNumber: o.number, paymentId: payId, email: c.get("customer").email, customerName: (c.get("customer") as { name?: string | null }).name ?? undefined, amountMinor: charged, currency: chargedCur, method: method as Method, phone, returnUrl: urls.ret, webhookUrl: urls.callback }, c.env);
     await c.env.DB.prepare(`UPDATE payments SET provider_ref = ? WHERE id = ?`).bind(r.providerRef, payId).run();
     if (r.status) { // o gateway já respondeu com o resultado final
       await settlePayment(ctxOf(c), r.providerRef, r.status);

@@ -4,6 +4,11 @@ export type Bindings = {
   GOOGLE_CLIENT_ID?: string;
   PAYMENTS_PROVIDER?: string;    // "mock" só funciona fora de produção
   ADMIN_SETUP_TOKEN?: string;
+  PAY_API_KEY?: string;          // segredo (sk_live_…) da PAY (pay.co.mz)
+  PAY_MERCHANT_ID?: string;      // Merchant ID de 10 dígitos
+  PAY_WALLET_ID?: string;        // Wallet ID de 5 dígitos (opcional)
+  PAY_API_BASE?: string;         // só para testes (por defeito https://pay.co.mz/api/public/v1)
+  PAY_WEBHOOK_SECRET?: string;   // segredo do webhook (assinatura X-Pay-Signature)
   NETSHOP_API_KEY?: string;      // segredo (ns_live_…)
   NETSHOP_WALLET_ID?: string;    // Wallet ID de 6 dígitos
   NETSHOP_API_BASE?: string;     // só para testes (por defeito https://www.netshop.co.mz/api/v1)

@@ -3,6 +3,7 @@ import type { Bindings } from "./types";
 
 // Gateways conhecidos (o id tem de coincidir com o nome do adaptador em worker/providers e com PAYMENTS_PROVIDER)
 export const GATEWAYS = [
+  { id: "pay", label: "PAY (pay.co.mz)" },
   { id: "netshop", label: "NetShop (netshop.co.mz)" },
   { id: "mock", label: "Simulado (só desenvolvimento)" },
   { id: "custom", label: "Outro gateway" },

@@ -5,7 +5,7 @@ export type Method = "mpesa" | "emola" | "card";
 export class PayError extends Error { constructor(message: string, public status: 400 | 409 | 422 | 429 = 422) { super(message); } }
 
 // amountMinor/currency = valor efectivamente cobrado (M-Pesa e e-Mola cobram sempre em MZN)
-export type InitInput = { orderNumber: string; paymentId: string; amountMinor: number; currency: string; method: Method; phone?: string; email?: string; returnUrl: string; webhookUrl: string };
+export type InitInput = { orderNumber: string; paymentId: string; amountMinor: number; currency: string; method: Method; phone?: string; email?: string; customerName?: string; returnUrl: string; webhookUrl: string };
 export type InitResult = {
   providerRef: string;
   action: { type: "redirect"; url: string } | { type: "ussd_push" } | { type: "mock" };

@@ -32,7 +32,8 @@ Edite `wrangler.toml`, secção `[vars]`:
 | Variável | Valor |
 |---|---|
 | `SITE_URL` | endereço final do site, com https e sem barra final (ex.: `https://avalga.co.mz`; antes do domínio próprio, o endereço `…workers.dev` que a Cloudflare indicar) |
-| `NETSHOP_WALLET_ID` | o seu Wallet ID da NetShop |
+| `PAYMENTS_PROVIDER` | `pay` (PAY · pay.co.mz) |
+| `PAY_MERCHANT_ID` | o seu Merchant ID da PAY (10 dígitos); `PAY_WALLET_ID` (5 dígitos) é opcional |
 | `GOOGLE_CLIENT_ID` | (opcional) para entrar com Google; ver abaixo |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | (opcional) `resend` e `AVALGA <no-reply@o-seu-dominio>`; ver `docs/NOTIFICACOES.md` |
 
@@ -40,8 +41,8 @@ Edite `wrangler.toml`, secção `[vars]`:
 Cada comando pede o valor (não fica gravado em nenhum ficheiro):
 ```
 npx wrangler secret put ADMIN_SETUP_TOKEN     # código que escolhe, exigido no 1.º acesso a /admin
-npx wrangler secret put NETSHOP_API_KEY       # ns_live_…
-npx wrangler secret put NETSHOP_WEBHOOK_SECRET   # segredo do webhook (passo 8)
+npx wrangler secret put PAY_API_KEY           # sk_live_…
+npx wrangler secret put PAY_WEBHOOK_SECRET    # segredo do webhook (passo 8)
 npx wrangler secret put RESEND_API_KEY        # só se activar emails
 ```
 Se o Worker ainda não existir, o Wrangler propõe criá-lo: responda que sim.
@@ -59,10 +60,10 @@ Abra `https://o-seu-site/admin`, preencha nome, email, palavra-passe (10+ caract
 3. **Site**: hero, textos, redes sociais, políticas e termos, WhatsApp.
 4. **Utilizadores**: funcionários e permissões.
 
-## 8. Ligar a NetShop (pagamentos)
-1. **Administração → Pagamentos**: confirme o «URL público do site» e, no cartão **NetShop**, clique **Gerar segredo** e **Copiar** o URL de callback.
-2. No painel da NetShop (**Developers → Webhooks**), crie um webhook com esse URL (eventos `charge.*`) e copie o **segredo do webhook** para `NETSHOP_WEBHOOK_SECRET` (passo 5). Volte a publicar se o definir depois.
-3. A NetShop não tem ambiente de testes: faça um pagamento real do valor mínimo (10 MT em M-Pesa/e-Mola) com um produto de preço baixo, confirme que a encomenda fica «Finalizada» e que o download funciona; depois reembolse-o pela administração. A tabela «Últimas chamadas recebidas» mostra cada callback.
+## 8. Ligar a PAY (pagamentos)
+1. **Administração → Pagamentos**: confirme o «URL público do site» e, no cartão **PAY**, clique **Gerar segredo** e **Copiar** o URL de callback.
+2. No painel da PAY (**Developer → Webhooks**), crie um webhook com esse URL (eventos `payment.succeeded` e `payment.failed`) e copie o **segredo do webhook** (Ver segredo → Copiar) para `PAY_WEBHOOK_SECRET` (passo 5). Volte a publicar se o definir depois.
+3. A PAY não tem sandbox: faça um pagamento real do valor mínimo (10 MT em M-Pesa, 5 MT em e-Mola, 50 MT em cartão) com um produto de preço baixo, confirme que a encomenda fica «Finalizada» e que o download funciona; depois reembolse-o no painel da PAY e marque-o como reembolsado na administração (a PAY não tem reembolso automático). A tabela «Últimas chamadas recebidas» mostra cada callback.
 Pormenores em `docs/PAGAMENTOS.md`.
 
 ## 9. Domínio próprio
