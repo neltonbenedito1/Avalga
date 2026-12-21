@@ -22,7 +22,7 @@ run_worker_first = ["/api/*"]
 [vars]
 ENVIRONMENT = "production"
 PAYMENTS_PROVIDER = "netshop"
-# GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"   # defina no painel da Cloudflare (Variables) ou aqui
+GOOGLE_CLIENT_ID = "210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com"  # início de sessão com Google
 SITE_URL = "https://avalga.neltonbenedito1.workers.dev"   # sem "www." nem barra final
 # NETSHOP_WALLET_ID = "123456"                 # Wallet ID da NetShop (6 dígitos)
 # EMAIL_PROVIDER = "resend"                    # quando o envio de emails estiver configurado

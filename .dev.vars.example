@@ -1,6 +1,6 @@
 ENVIRONMENT=development
 PAYMENTS_PROVIDER=mock
-GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_ID=210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com
 EMAIL_PROVIDER=console
 SITE_URL=http://avalga.neltonbenedito1.workers.dev
 # Para testar a NetShop localmente (a NetShop não tem ambiente de testes: use o mínimo, 10 MT):
