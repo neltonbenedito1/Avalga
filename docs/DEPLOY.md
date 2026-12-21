@@ -85,3 +85,11 @@ Pormenores em `docs/PAGAMENTOS.md`.
 - [ ] Email de aviso recebido (se activou emails)
 - [ ] Textos legais revistos por um jurista
 - [ ] Logótipo e imagens finais carregados
+
+## Deploy automático pelo GitHub (Cloudflare Workers Builds)
+Se o Worker está ligado ao repositório, a Cloudflare só compila e publica: **não** cria tabelas nem define segredos. Sem as tabelas, o login de clientes e de administração falha com «Ocorreu um erro».
+1. Painel → Workers → avalga → Settings → Build → **Deploy command**: `npm run deploy:ci` (aplica as migrações na D1 e publica). **Build command**: `npm run build` (ou vazio).
+2. Settings → Variables and Secrets: segredo `ADMIN_SETUP_TOKEN` (obrigatório para criar o administrador) e, para Google, a variável `GOOGLE_CLIENT_ID`.
+3. Abra `https://o-seu-site/api/health?diag=1`: deve mostrar `"ok": true` e `"migrationsApplied": true`. Mostra também se `adminSetupToken` e `googleLoginConfigured` estão definidos.
+4. **Google**: na Google Cloud (APIs e serviços → Credenciais → ID de cliente OAuth «Aplicação Web»), em «Origens JavaScript autorizadas» adicione `https://avalga.neltonbenedito1.workers.dev` (sem barra final) e o seu domínio próprio. Pode levar alguns minutos a aplicar.
+5. Plano gratuito: se o login/registo der erro 1102 (CPU excedida), passe ao plano Workers Paid.

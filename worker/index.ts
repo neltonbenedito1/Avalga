@@ -28,7 +28,17 @@ const media = (k: unknown) => (k ? (String(k).startsWith("/") ? String(k) : `/ap
 const parse = <T>(v: unknown, d: T): T => { try { return v ? (JSON.parse(v as string) as T) : d; } catch { return d; } };
 const settings = async (db: D1Database) => Object.fromEntries((await db.prepare(`SELECT key, value FROM settings`).all<{ key: string; value: string }>()).results.map((r) => [r.key, r.value]));
 
-app.get("/api/health", (c) => c.json({ ok: true }));
+// /api/health?diag=1 mostra (só sim/não, sem valores) o que falta configurar: base de dados, migrações, segredos e Google
+app.get("/api/health", async (c) => {
+  if (!c.req.query("diag")) return c.json({ ok: true });
+  const probe = async (sql: string) => { try { await c.env.DB.prepare(sql).first(); return true; } catch { return false; } };
+  const db = !!c.env.DB && (await probe("SELECT 1"));
+  const tables = db && (await probe("SELECT 1 FROM customers LIMIT 1")) && (await probe("SELECT 1 FROM staff LIMIT 1")) && (await probe("SELECT 1 FROM customer_sessions LIMIT 1")) && (await probe("SELECT 1 FROM staff_sessions LIMIT 1")) && (await probe("SELECT 1 FROM auth_attempts LIMIT 1"));
+  return c.json({
+    ok: db && tables, database: db, migrationsApplied: tables, filesBucket: !!c.env.FILES,
+    adminSetupToken: !!c.env.ADMIN_SETUP_TOKEN, googleLoginConfigured: !!c.env.GOOGLE_CLIENT_ID, environment: c.env.ENVIRONMENT ?? "production",
+  });
+});
 
 // Moeda de exibição única (definida na administração)
 app.get("/api/config", async (c) => c.json({ currency: await displayCurrency(c.env.DB) }));

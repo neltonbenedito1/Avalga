@@ -15,6 +15,7 @@
     "r2:seed": "wrangler r2 object put avalga-files/private/demo/sample.pdf --file=seed/sample.pdf --local && wrangler r2 object put avalga-files/private/demo/sample.dwg --file=seed/sample.dwg --local && wrangler r2 object put avalga-files/private/demo/sample-3d.jpg --file=public/img/hero.jpg --local",
     "setup:local": "npm run db:init && npm run db:seed && npm run r2:seed",
     "db:init:remote": "wrangler d1 migrations apply avalga-db --remote",
+    "deploy:ci": "wrangler d1 migrations apply avalga-db --remote && npm run build && wrangler deploy",
     "typecheck": "tsc -p . && tsc -p worker",
     "cf:setup": "node scripts/cf-setup.mjs",
     "predeploy": "node scripts/predeploy-check.mjs",

@@ -24,7 +24,7 @@ const NAV: [string, string, string | null][] = [
 function AuthScreen({ onDone }: { onDone: () => void }) {
   const [setup, setSetup] = useState<{ needed: boolean; tokenRequired: boolean } | null>(null);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  useEffect(() => { aapi<{ needed: boolean; tokenRequired: boolean }>("/setup").then(setSetup).catch(() => setSetup({ needed: false, tokenRequired: false })); }, []);
+  useEffect(() => { aapi<{ needed: boolean; tokenRequired: boolean }>("/setup").then(setSetup).catch((e) => { setErr(`${errMsg(e)} (a administração não conseguiu contactar a base de dados: abra /api/health?diag=1 para ver o que falta configurar)`); setSetup({ needed: false, tokenRequired: false }); }); }, []);
   if (!setup) return null;
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); setBusy(true); setErr("");

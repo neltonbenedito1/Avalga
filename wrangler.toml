@@ -2,6 +2,7 @@
 name = "avalga"
 main = "worker/index.ts"
 compatibility_date = "2025-01-01"
+keep_vars = true   # mantém as variáveis definidas no painel que não estejam neste ficheiro
 
 [observability]
 enabled = true
@@ -15,14 +16,17 @@ run_worker_first = ["/api/*"]
 
 # Variáveis públicas (os SEGREDOS não vão aqui: ver docs/DEPLOY.md).
 # Em desenvolvimento local estes valores são substituídos pelo ficheiro .dev.vars.
+# IMPORTANTE: com deploy automático (Git/Cloudflare), um valor vazio aqui APAGA o valor definido no painel
+# em cada publicação. Por isso só se declaram variáveis com valor final; as restantes ficam comentadas
+# (e o valor definido no painel é mantido, graças a keep_vars).
 [vars]
 ENVIRONMENT = "production"
 PAYMENTS_PROVIDER = "netshop"
-NETSHOP_WALLET_ID = ""          # Wallet ID da NetShop (6 dígitos)
-GOOGLE_CLIENT_ID = "210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com"           # opcional: início de sessão com Google
-EMAIL_PROVIDER = ""             # "resend" quando o envio de emails estiver configurado
-EMAIL_FROM = "no-replay@avalga.com"                 # ex.: AVALGA <no-reply@o-seu-dominio>
-SITE_URL = "https://www.avalga.neltonbenedito1.workers.dev"                   # ex.: https://www.o-seu-dominio (sem barra final)
+GOOGLE_CLIENT_ID = "210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com"  # início de sessão com Google
+SITE_URL = "https://avalga.neltonbenedito1.workers.dev"   # sem "www." nem barra final
+# NETSHOP_WALLET_ID = "123456"                 # Wallet ID da NetShop (6 dígitos)
+# EMAIL_PROVIDER = "resend"                    # quando o envio de emails estiver configurado
+# EMAIL_FROM = "AVALGA <no-reply@avalga.com>"
 
 # Base de dados (D1). O id é preenchido por: npm run cf:setup
 [[d1_databases]]
