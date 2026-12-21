@@ -19,7 +19,7 @@
 .a-btn.ghost { background: transparent; color: var(--terra-ink); border-color: var(--terra); } .a-btn:disabled { opacity: .6; }
 .a-link { background: none; border: 0; padding: 0; font: inherit; color: var(--terra-ink); text-decoration: underline; cursor: pointer; }
 .a-muted { color: var(--muted); font-size: 12.5px; } .a-err { color: #b3261e; } .a-ok { color: #2e7d5b; }
-@media (prefers-color-scheme: dark) { .a-err { color: #ff8a80; } .a-ok { color: #7fd4a8; } .adm .a-side nav a.active { color: var(--terra-d); } }
+:root[data-theme="dark"] .a-err { color: #ff8a80; } :root[data-theme="dark"] .a-ok { color: #7fd4a8; } :root[data-theme="dark"] .adm .a-side nav a.active { color: var(--terra-d); }
 .adm input, .adm select, .adm textarea, .a-auth input { font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--a-line); border-radius: 8px; padding: 8px 10px; width: 100%; }
 .adm select { width: auto; } .adm input[type=checkbox], .adm input[type=radio] { width: auto; accent-color: var(--terra); }
 .f { display: grid; gap: 4px; align-content: start; } .f > span { font-size: 12.5px; font-weight: 500; } .f small { color: var(--muted); font-size: 11.5px; } .f.wide, .wide { grid-column: 1 / -1; }

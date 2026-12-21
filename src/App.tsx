@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import { PortfolioList, PortfolioDetail } from "./pages/Portfolio";
@@ -10,7 +10,7 @@ import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
-import { AccountLayout, Profile, Orders, OrderDetail, Security } from "./pages/Account";
+import { AccountLayout, Profile, Orders, OrderDetail, Security, SettingsLayout, LanguageSettings } from "./pages/Account";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -29,10 +29,15 @@ export default function App() {
         <Route path="carrinho" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="conta" element={<AccountLayout />}>
-          <Route index element={<Profile />} />
+          <Route index element={<Navigate to="/conta/configuracoes" replace />} />
           <Route path="encomendas" element={<Orders />} />
           <Route path="encomendas/:number" element={<OrderDetail />} />
-          <Route path="seguranca" element={<Security />} />
+          <Route path="configuracoes" element={<SettingsLayout />}>
+            <Route index element={<Profile />} />
+            <Route path="seguranca" element={<Security />} />
+            <Route path="idioma" element={<LanguageSettings />} />
+          </Route>
+          <Route path="seguranca" element={<Navigate to="/conta/configuracoes/seguranca" replace />} />
         </Route>
         <Route path="contacto" element={<Contact />} />
         <Route path="privacidade" element={<Legal doc="privacy" />} />

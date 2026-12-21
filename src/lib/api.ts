@@ -8,7 +8,7 @@ export type Product = {
   areaM2?: number; bedrooms?: number; floors?: number; cover: string; images: string[];
   category?: string; catalogs?: string[]; files: FileKind[]; prices: Record<string, number>; paymentModel: "full" | "deposit"; depositPercent?: number; featured: boolean;
 };
-export type Work = { slug: string; title: string; desc?: string; location?: string; year?: number; cover: string; images: string[]; category?: string | null; catalog?: string | null };
+export type Work = { slug: string; title: string; desc?: string; location?: string; year?: number; cover: string; images: string[]; category?: string | null; catalog?: string | null; catalogs?: string[] };
 export type Article = { slug: string; title: string; body: string; excerpt: string; cover: string; publishedAt: string };
 
 type Resource = { products: Product[]; portfolio: Work[]; articles: Article[] };

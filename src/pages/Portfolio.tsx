@@ -13,7 +13,7 @@ export function PortfolioList() {
   const { data, loading } = useApi("portfolio", lang);
   const tax = useTaxonomy("portfolio", lang);
   const [cat, setCat] = useState(""); const [catalog, setCatalog] = useState("");
-  const shown = (data ?? []).filter((w) => (!cat || w.category === cat) && (!catalog || w.catalog === catalog));
+  const shown = (data ?? []).filter((w) => (!cat || w.category === cat) && (!catalog || w.catalog === catalog || !!w.catalogs?.includes(catalog)));
   useTitle(u.portfolioTitle);
   return (
     <section className="wrap">

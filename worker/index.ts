@@ -51,8 +51,9 @@ app.get("/api/taxonomy", async (c) => {
   const [sc, sg, pc, pg] = await Promise.all([
     q(`SELECT c.slug, c.name_${l} AS name, COUNT(*) AS n FROM categories c JOIN products p ON p.category_id = c.id WHERE ${shopWhere} GROUP BY c.id ORDER BY c.sort, name`),
     q(`SELECT g.slug, g.name_${l} AS name, COUNT(DISTINCT p.id) AS n FROM catalogs g JOIN product_catalogs pc ON pc.catalog_id = g.id JOIN products p ON p.id = pc.product_id WHERE g.active = 1 AND ${shopWhere} GROUP BY g.id ORDER BY g.sort, name`),
-    q(`SELECT c.slug, c.name_${l} AS name, COUNT(*) AS n FROM categories c JOIN portfolio w ON w.category_id = c.id WHERE w.status = 'active' GROUP BY c.id ORDER BY c.sort, name`),
-    q(`SELECT g.slug, g.name_${l} AS name, COUNT(*) AS n FROM catalogs g JOIN portfolio w ON w.catalog_id = g.id WHERE g.active = 1 AND w.status = 'active' GROUP BY g.id ORDER BY g.sort, name`),
+    // o portfólio mostra os itens do portfólio e também os produtos definidos como «portfólio» ou «loja e portfólio»
+    q(`SELECT c.slug, c.name_${l} AS name, COUNT(*) AS n FROM categories c JOIN (SELECT category_id FROM portfolio WHERE status = 'active' UNION ALL SELECT category_id FROM products WHERE status = 'active' AND visibility IN ('portfolio','both')) w ON w.category_id = c.id GROUP BY c.id ORDER BY c.sort, name`),
+    q(`SELECT g.slug, g.name_${l} AS name, COUNT(*) AS n FROM catalogs g JOIN (SELECT catalog_id FROM portfolio WHERE status = 'active' UNION ALL SELECT pc.catalog_id FROM product_catalogs pc JOIN products p ON p.id = pc.product_id WHERE p.status = 'active' AND p.visibility IN ('portfolio','both')) w ON w.catalog_id = g.id WHERE g.active = 1 GROUP BY g.id ORDER BY g.sort, name`),
   ]);
   return c.json({ shop: { categories: sc, catalogs: sg }, portfolio: { categories: pc, catalogs: pg } });
 });
@@ -102,14 +103,32 @@ app.get("/api/products", async (c) => {
 });
 
 // Portfólio ("Nossos Projectos"): apenas apreciação
+// Inclui os produtos com visibilidade «portfólio» ou «loja e portfólio» (sem preço nem compra)
 app.get("/api/portfolio", async (c) => {
-  const l = lang(c);
-  const { results } = await c.env.DB.prepare(
-    `SELECT w.slug, w.title_${l} AS title, w.desc_${l} AS descr, w.location, w.year, w.cover_key AS cover, cat.slug AS category, g.slug AS catalog
-     FROM portfolio w LEFT JOIN categories cat ON cat.id = w.category_id LEFT JOIN catalogs g ON g.id = w.catalog_id AND g.active = 1
-     WHERE w.status = 'active' ORDER BY w.sort LIMIT 200`
-  ).all<{ descr: string | null; cover: string | null }>();
-  return c.json(results.map(({ descr, ...r }) => ({ ...r, desc: descr ?? undefined, cover: media(r.cover), images: [media(r.cover)] })));
+  const l = lang(c), db = c.env.DB;
+  type Row = { slug: string; descr: string | null; cover: string | null; images?: string | null; catalogs?: string | null; catalog?: string | null };
+  const [works, prods] = await Promise.all([
+    db.prepare(
+      `SELECT w.slug, w.title_${l} AS title, w.desc_${l} AS descr, w.location, w.year, w.cover_key AS cover, cat.slug AS category, g.slug AS catalog
+       FROM portfolio w LEFT JOIN categories cat ON cat.id = w.category_id LEFT JOIN catalogs g ON g.id = w.catalog_id AND g.active = 1
+       WHERE w.status = 'active' ORDER BY w.sort LIMIT 200`
+    ).all<Row>(),
+    db.prepare(
+      `SELECT p.slug, p.title_${l} AS title, p.desc_${l} AS descr, NULL AS location, NULL AS year, p.cover_key AS cover, cat.slug AS category,
+              (SELECT json_group_array(r2_key) FROM (SELECT r2_key FROM product_images WHERE product_id = p.id ORDER BY sort)) AS images,
+              (SELECT json_group_array(g.slug) FROM product_catalogs pc JOIN catalogs g ON g.id = pc.catalog_id WHERE pc.product_id = p.id AND g.active = 1) AS catalogs
+       FROM products p LEFT JOIN categories cat ON cat.id = p.category_id
+       WHERE p.status = 'active' AND p.visibility IN ('portfolio','both') ORDER BY p.featured DESC, p.created_at DESC LIMIT 200`
+    ).all<Row>(),
+  ]);
+  const taken = new Set(works.results.map((w) => w.slug));
+  const fromWorks = works.results.map(({ descr, ...r }) => ({ ...r, desc: descr ?? undefined, cover: media(r.cover), images: [media(r.cover)] }));
+  const fromProducts = prods.results.filter((p) => !taken.has(p.slug)).map(({ descr, images, catalogs, ...r }) => {
+    const cats = parse<string[]>(catalogs ?? null, []);
+    const imgs = parse<string[]>(images ?? null, []).map(media);
+    return { ...r, desc: descr ?? undefined, cover: media(r.cover), images: imgs.length ? imgs : [media(r.cover)], catalog: cats[0] ?? null, catalogs: cats };
+  });
+  return c.json([...fromWorks, ...fromProducts]);
 });
 
 // Artigos publicados (rascunhos nunca saem)

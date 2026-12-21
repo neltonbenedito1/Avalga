@@ -10,7 +10,7 @@ import { MethodPicker, useMethods } from "./Checkout";
 import { mobileError, normalizeMobile, type MobileMethod } from "../data/phone";
 
 export function AccountLayout() {
-  const x = useX(); const { user, loading, openAuth, logout } = useAuth(); const nav = useNavigate();
+  const x = useX(); const { user, loading, openAuth } = useAuth();
   useTitle(x.account);
   if (loading) return null;
   if (!user) return <section className="wrap narrow center"><SectionTitle>{x.account}</SectionTitle><p className="body">{x.signInFirst}</p><button className="btn" onClick={openAuth}>{x.signIn}</button></section>;
@@ -18,11 +18,36 @@ export function AccountLayout() {
     <section className="wrap narrow">
       <SectionTitle>{x.account}</SectionTitle>
       <nav className="subnav" aria-label={x.account}>
-        <NavLink to="/conta" end>{x.profile}</NavLink><NavLink to="/conta/encomendas">{x.orders}</NavLink><NavLink to="/conta/seguranca">{x.security}</NavLink>
-        <button className="linklike u" onClick={async () => { await logout(); nav("/"); }}>{x.logout}</button>
+        <NavLink to="/conta/encomendas">{x.orders}</NavLink><NavLink to="/conta/configuracoes">{x.settings}</NavLink>
       </nav>
       <Outlet />
     </section>
+  );
+}
+
+// Configurações: conta (dados), segurança e idioma
+export function SettingsLayout() {
+  const x = useX();
+  return (
+    <>
+      <nav className="subnav sub" aria-label={x.settings}>
+        <NavLink to="/conta/configuracoes" end>{x.accountTab}</NavLink><NavLink to="/conta/configuracoes/seguranca">{x.security}</NavLink><NavLink to="/conta/configuracoes/idioma">{x.language}</NavLink>
+      </nav>
+      <Outlet />
+    </>
+  );
+}
+
+export function LanguageSettings() {
+  const { lang, setLang } = useLang(); const x = useX();
+  return (
+    <div>
+      <h3 className="sub">{x.language}</h3>
+      <p className="note">{x.languageNote}</p>
+      <div className="lang-opts">
+        {(["pt", "en"] as const).map((l) => <button key={l} type="button" className={`chip ${lang === l ? "on" : ""}`} aria-pressed={lang === l} onClick={() => setLang(l)}>{l === "pt" ? "Português" : "English"}</button>)}
+      </div>
+    </div>
   );
 }
 
