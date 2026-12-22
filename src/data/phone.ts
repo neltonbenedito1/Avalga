@@ -1,8 +1,9 @@
 // Números móveis de Moçambique por operadora (partilhado entre o site e o servidor)
-export type MobileMethod = "mpesa" | "emola";
+export type MobileMethod = "mpesa" | "emola" | "mkesh";
 export const MOBILE_RULES: Record<MobileMethod, { re: RegExp; prefixes: string[]; name: string }> = {
   mpesa: { re: /^(?:\+?258)?(8[45]\d{7})$/, prefixes: ["84", "85"], name: "M-Pesa (Vodacom)" },
   emola: { re: /^(?:\+?258)?(8[678]\d{7})$/, prefixes: ["86", "87", "88"], name: "e-Mola (Movitel)" },
+  mkesh: { re: /^(?:\+?258)?(8[23]\d{7})$/, prefixes: ["82", "83"], name: "mKesh (Tmcel)" },
 };
 /** Devolve o número no formato 258XXXXXXXXX ou null se não pertencer à operadora. */
 export function normalizeMobile(method: MobileMethod, raw: string): string | null {

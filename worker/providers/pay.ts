@@ -6,15 +6,18 @@ import type { Bindings } from "../types";
 // o estado confirma-se por referência (GET /charges?reference=PAY-…) e o callback assina-se com HMAC-SHA256.
 const DEFAULT_BASE = "https://pay.co.mz/api/public/v1";
 const base = (env: Bindings) => (env.PAY_API_BASE || DEFAULT_BASE).replace(/\/+$/, "");
-const MIN_MZN: Record<string, number> = { mpesa: 10, emola: 5, card: 50 }; // mínimos por método (MT)
+const MIN_MZN: Record<string, number> = { mpesa: 10, emola: 5, mkesh: 10, card: 50 }; // mínimos por método (MT)
 const PAID = new Set(["succeeded", "successful", "paid"]);
 const FAILED = new Set(["failed", "cancelled", "canceled", "expired", "reversed"]);
 const enc = new TextEncoder();
 type Charge = { reference?: string; state?: string; status?: string; checkout_url?: string | null; failed_reason?: string | null };
 
-const headers = (env: Bindings, extra: Record<string, string> = {}): Record<string, string> => ({
+// A PAY tem uma carteira por método (M-Pesa, e-Mola, mKesh, cartão), cada uma com o seu ID de 5 dígitos
+const walletFor = (env: Bindings, method: string) =>
+  ({ mpesa: env.PAY_WALLET_MPESA, emola: env.PAY_WALLET_EMOLA, mkesh: env.PAY_WALLET_MKESH, card: env.PAY_WALLET_CARD } as Record<string, string | undefined>)[method]?.trim() || env.PAY_WALLET_ID?.trim() || "";
+const headers = (env: Bindings, extra: Record<string, string> = {}, wallet = ""): Record<string, string> => ({
   Authorization: `Bearer ${env.PAY_API_KEY}`, "X-Merchant-Id": String(env.PAY_MERCHANT_ID),
-  ...(env.PAY_WALLET_ID ? { "X-Wallet-Id": String(env.PAY_WALLET_ID) } : {}),
+  ...(wallet ? { "X-Wallet-Id": wallet } : {}),
   "Content-Type": "application/json", Accept: "application/json", ...extra,
 });
 const configured = (env: Bindings) => !!env.PAY_API_KEY && !!env.PAY_MERCHANT_ID;
@@ -28,6 +31,7 @@ function mapError(status: number, d: { error?: string }): Error {
   if (code === "invalid_amount") return new PayError("O valor não é válido para o método de pagamento escolhido.");
   if (code === "invalid_msisdn") return new PayError("Número de telemóvel inválido para o método escolhido.");
   if (code === "invalid_method" || code === "method_not_allowed") return new PayError("Este método de pagamento está indisponível de momento.");
+  if (code === "invalid_wallet") return new Error(`pay ${status} invalid_wallet: confirme o ID da carteira deste método (PAY_WALLET_MPESA / _EMOLA / _MKESH / _CARD)`);
   if (code === "rate_limited" || status === 429) return new PayError("Demasiados pedidos. Tente novamente dentro de instantes.", 429);
   if (code === "provider_unavailable" || code === "service_unavailable") return new PayError("O serviço de pagamento está indisponível de momento. Tente novamente dentro de instantes.");
   if (code === "idempotency_conflict") return new PayError("Este pagamento já foi iniciado com outros dados. Volte à encomenda e tente de novo.", 409);
@@ -58,7 +62,7 @@ async function validSignature(secret: string, raw: string, header: string) {
 
 export const pay: PaymentProvider = {
   id: "pay",
-  methods: ["mpesa", "emola", "card"],
+  methods: ["mpesa", "emola", "mkesh", "card"],
   // sem cardCurrencies: cartão e móveis cobram em MZN (valores noutras moedas são convertidos no pagamento)
 
   async init(input, env) {
@@ -70,7 +74,7 @@ export const pay: PaymentProvider = {
     if (input.email) body.customer_email = input.email;
     if (input.method === "card") { if (input.returnUrl.startsWith("https://")) body.return_url = input.returnUrl.replace("{order}", input.orderNumber); }
     else body.customer_contact = String(input.phone ?? "").replace(/\D/g, "");
-    const r = await fetch(`${base(env)}/charges`, { method: "POST", headers: headers(env, { "Idempotency-Key": input.paymentId }), body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+    const r = await fetch(`${base(env)}/charges`, { method: "POST", headers: headers(env, { "Idempotency-Key": input.paymentId }, walletFor(env, input.method)), body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
     const j = (await r.json().catch(() => ({}))) as { data?: Charge; error?: string };
     if (!r.ok) throw mapError(r.status, j);
     const d = j.data;

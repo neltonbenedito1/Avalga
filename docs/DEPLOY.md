@@ -33,7 +33,7 @@ Edite `wrangler.toml`, secção `[vars]`:
 |---|---|
 | `SITE_URL` | endereço final do site, com https e sem barra final (ex.: `https://avalga.co.mz`; antes do domínio próprio, o endereço `…workers.dev` que a Cloudflare indicar) |
 | `PAYMENTS_PROVIDER` | `pay` (PAY · pay.co.mz) |
-| `PAY_MERCHANT_ID` | o seu Merchant ID da PAY (10 dígitos); `PAY_WALLET_ID` (5 dígitos) é opcional |
+| `PAY_MERCHANT_ID` | o seu Merchant ID da PAY (10 dígitos); `PAY_WALLET_MPESA`, `PAY_WALLET_EMOLA`, `PAY_WALLET_MKESH` e `PAY_WALLET_CARD` (IDs de 5 dígitos das carteiras) |
 | `GOOGLE_CLIENT_ID` | (opcional) para entrar com Google; ver abaixo |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | (opcional) `resend` e `AVALGA <no-reply@o-seu-dominio>`; ver `docs/NOTIFICACOES.md` |
 

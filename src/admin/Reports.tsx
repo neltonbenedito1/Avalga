@@ -33,7 +33,7 @@ export function AnalyticsPage() {
 
 type Fin = { currency: string; vatRate: number; revenue: number; refunded: number; payments: number; vatIncluded: number; rateDate: string | null; byDay: { day: string; minor: number }[];
   byMethod: { method: string; minor: number; n: number }[]; byProduct: { title: string; minor: number; n: number }[]; orders: { status: string; n: number }[] };
-const METHOD: Record<string, string> = { mpesa: "M-Pesa", emola: "e-Mola", card: "Cartão", other: "Manual / outro" };
+const METHOD: Record<string, string> = { mpesa: "M-Pesa", emola: "e-Mola", mkesh: "mKesh", card: "Cartão", other: "Manual / outro" };
 export function FinancePage() {
   const [r, setR] = useRange(); const { data: d, error } = useLoad(() => aapi<Fin>(`/reports/finance?from=${r.from}&to=${r.to}`), [r.from, r.to]);
   return (

@@ -4,13 +4,13 @@ import { displayCurrency, fxToMzn, getRates, priceInDisplay } from "./fx";
 import { notifyOrderCreated } from "./notify";
 import { gatewayUrls } from "./gateway";
 import { PayError, getProvider, reconcileOne, settlePayment, type Method } from "./payments";
-import { mobileError, normalizeMobile } from "../src/data/phone";
+import { mobileError, normalizeMobile, type MobileMethod } from "../src/data/phone";
 import type { Env } from "./types";
 
 export const shop = new Hono<Env>();
 const lang = (q?: string) => (q === "en" ? "en" : "pt");
 const media = (k: unknown) => (k ? (String(k).startsWith("/") ? String(k) : `/api/media/${k}`) : "");
-const METHODS: Method[] = ["mpesa", "emola", "card"];
+const METHODS: Method[] = ["mpesa", "emola", "mkesh", "card"];
 
 type CartRow = { id: string; slug: string; title_pt: string; title_en: string; payment_model: "full" | "deposit"; deposit_percent: number | null; cover_key: string | null; kind: string; price_minor: number | null; price_currency: string };
 const CART_SQL = `SELECT p.id, p.slug, p.title_pt, p.title_en, p.payment_model, p.deposit_percent, p.cover_key, cat.kind, p.price_minor, p.price_currency
@@ -47,14 +47,14 @@ async function amountDue(db: D1Database, orderId: string) {
   return { ...o, due: o.paid < o.dueNow ? o.dueNow - o.paid : o.total - o.paid };
 }
 
-// Valida método e número (M-Pesa: 84/85 · e-Mola: 86/87/88)
+// Valida método e número (M-Pesa: 84/85 · e-Mola: 86/87/88 · mKesh: 82/83)
 function checkPayInput(env: Env["Bindings"], method: string, phoneRaw: string): { error: string; status: 400 | 422 | 503 } | { phone?: string } {
   const provider = getProvider(env);
   if (!provider) return { error: "Pagamentos indisponíveis de momento. Tente mais tarde.", status: 503 };
   if (!METHODS.includes(method as Method) || !provider.methods.includes(method as Method)) return { error: "Método de pagamento indisponível.", status: 400 };
   if (method === "card") return {};
-  const phone = normalizeMobile(method as "mpesa" | "emola", phoneRaw);
-  return phone ? { phone } : { error: mobileError(method as "mpesa" | "emola", "pt"), status: 422 };
+  const phone = normalizeMobile(method as MobileMethod, phoneRaw);
+  return phone ? { phone } : { error: mobileError(method as MobileMethod, "pt"), status: 422 };
 }
 
 async function startPayment(c: Context<Env>, orderId: string, method: string, phoneRaw: string) {
@@ -106,15 +106,27 @@ shop.post("/checkout", requireCustomer, async (c) => {
   const vat = Number((await db.prepare(`SELECT value FROM settings WHERE key = 'vat_rate'`).first<{ value: string }>())?.value ?? 16);
   const lines = priced.map(({ i, price }) => ({ i, price: price!, dueNow: i.payment_model === "deposit" && i.deposit_percent ? Math.round((price! * i.deposit_percent) / 100) : price! }));
   const total = lines.reduce((s, l) => s + l.price, 0);
-  const orderId = crypto.randomUUID(), d = new Date();
-  const number = `AV-${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}-${randomSuffix()}`;
-  await db.batch([
-    db.prepare(`INSERT INTO orders (id, number, customer_id, currency, total_minor, vat_included_minor, fx_to_mzn) VALUES (?,?,?,?,?,?,?)`).bind(orderId, number, me.id, currency, total, Math.round((total * vat) / (100 + vat)), fx),
-    ...lines.map((l) => db.prepare(`INSERT INTO order_items (id, order_id, product_id, title, price_minor, payment_model, due_now_minor) VALUES (?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), orderId, l.i.id, l.i.title_pt, l.price, l.i.payment_model, l.dueNow)),
-    db.prepare(`DELETE FROM cart_items WHERE customer_id = ?`).bind(me.id),
-  ]);
-  await notifyOrderCreated(ctxOf(c), { number, who: me.name ?? me.email, total, cur: currency, fx });
-  return startPayment(c, orderId, String(b?.method ?? ""), String(b?.phone ?? "")); // se falhar, a encomenda fica pendente e pode repetir o pagamento
+  // Tentativa anterior sem pagamento (ex.: o pagamento falhou ou o cliente mudou de método): reutiliza a mesma encomenda em vez de criar outra
+  const prev = await db.prepare(`SELECT id, number FROM orders WHERE customer_id = ? AND status = 'pending' AND paid_minor = 0 AND currency = ? AND total_minor = ? AND created_at > datetime('now','-1 day') ORDER BY created_at DESC LIMIT 1`).bind(me.id, currency, total).first<{ id: string; number: string }>();
+  let orderId = "";
+  if (prev) {
+    const { results: oi } = await db.prepare(`SELECT product_id AS pid FROM order_items WHERE order_id = ?`).bind(prev.id).all<{ pid: string }>();
+    if (oi.map((r) => r.pid).sort().join() === items.map((i) => i.id).sort().join()) orderId = prev.id;
+  }
+  if (!orderId) {
+    orderId = crypto.randomUUID();
+    const d = new Date();
+    const number = `AV-${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}-${randomSuffix()}`;
+    await db.batch([
+      db.prepare(`INSERT INTO orders (id, number, customer_id, currency, total_minor, vat_included_minor, fx_to_mzn) VALUES (?,?,?,?,?,?,?)`).bind(orderId, number, me.id, currency, total, Math.round((total * vat) / (100 + vat)), fx),
+      ...lines.map((l) => db.prepare(`INSERT INTO order_items (id, order_id, product_id, title, price_minor, payment_model, due_now_minor) VALUES (?,?,?,?,?,?,?)`).bind(crypto.randomUUID(), orderId, l.i.id, l.i.title_pt, l.price, l.i.payment_model, l.dueNow)),
+    ]);
+    await notifyOrderCreated(ctxOf(c), { number, who: me.name ?? me.email, total, cur: currency, fx });
+  }
+  const res = await startPayment(c, orderId, String(b?.method ?? ""), String(b?.phone ?? ""));
+  // O carrinho só é esvaziado quando o pagamento arrancou; se falhar, o cliente pode repetir (ou mudar de método) sem perder o carrinho
+  if (res.status < 400) await db.prepare(`DELETE FROM cart_items WHERE customer_id = ?`).bind(me.id).run();
+  return res;
 });
 function randomSuffix() { return [...crypto.getRandomValues(new Uint8Array(3))].map((x) => x.toString(36).toUpperCase().padStart(2, "0")).join("").slice(0, 5); }
 

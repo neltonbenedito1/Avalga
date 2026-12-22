@@ -14,7 +14,7 @@ Gateway activo: **PAY** (`PAYMENTS_PROVIDER = "pay"`), cobrindo **M-Pesa, e-Mola
 | O quê | Onde |
 |---|---|
 | Merchant ID (10 dígitos) | `PAY_MERCHANT_ID`: variável no painel da Cloudflare (ou em `wrangler.toml`) |
-| Wallet ID (5 dígitos, opcional) | `PAY_WALLET_ID`: igual |
+| Wallet IDs (5 dígitos), **uma carteira por método** | variáveis `PAY_WALLET_MPESA`, `PAY_WALLET_EMOLA`, `PAY_WALLET_MKESH`, `PAY_WALLET_CARD` no painel da Cloudflare (`PAY_WALLET_ID` serve de carteira por defeito) |
 | API Key `sk_live_…` | `npx wrangler secret put PAY_API_KEY` (ou segredo no painel) |
 | Segredo do webhook | `npx wrangler secret put PAY_WEBHOOK_SECRET` |
 
@@ -24,12 +24,12 @@ Gateway activo: **PAY** (`PAYMENTS_PROVIDER = "pay"`), cobrindo **M-Pesa, e-Mola
 3. Se regenerar o segredo do URL, actualize o URL na PAY. Todas as chamadas ficam na tabela «Últimas chamadas recebidas».
 
 ## Regras e limites da PAY (implementados)
-- Valores mínimos: M-Pesa **10 MT**, e-Mola **5 MT**, cartão **50 MT**. Abaixo disso o cliente vê uma mensagem clara.
+- Valores mínimos: M-Pesa **10 MT**, e-Mola **5 MT**, mKesh **10 MT**, cartão **50 MT**. Abaixo disso o cliente vê uma mensagem clara.
 - Todos os métodos cobram em **MZN**. Se a moeda de exibição do site for outra, o valor é convertido para MZN no pagamento (câmbio da encomenda).
 - Cada tentativa usa `Idempotency-Key` (sem dupla cobrança em repetições).
 - A PAY é **100 % LIVE, sem sandbox**: teste com o valor mínimo. Para desenvolver sem dinheiro real use `PAYMENTS_PROVIDER=mock` em `.dev.vars`.
 - Taxa da PAY: 10 % sobre os recebimentos (definida pela PAY).
-- Ainda não suportado: mKesh e PayFast (a pedido), pagamentos recorrentes e links de pagamento.
+- mKesh suportado (números 82/83), valor mínimo 10 MT. Ainda não suportado: PayFast (a pedido), pagamentos recorrentes e links de pagamento.
 
 ## Reembolsos
 A API da PAY **não documenta reembolsos**. Em Administração → Encomendas, «Reembolsar» devolve um aviso: faça o reembolso no painel da PAY e use **Marcar como reembolsada (já devolvido)**, que regista a devolução e revoga os downloads. Pagamentos confirmados manualmente (transferência) não passam pelo gateway.

@@ -25,7 +25,10 @@ PAYMENTS_PROVIDER = "pay"
 GOOGLE_CLIENT_ID = "210126870849-1usucka4ima29oeddildouk96bgtrs79.apps.googleusercontent.com"  # início de sessão com Google
 SITE_URL = "https://avalga.neltonbenedito1.workers.dev"   # sem "www." nem barra final
 # PAY_MERCHANT_ID = "1234567890"        # Merchant ID da PAY (10 dígitos), em pay.co.mz → Developer
-# PAY_WALLET_ID = "12345"                # Wallet ID da PAY (5 dígitos, opcional)
+# PAY_WALLET_MPESA = "12345"            # IDs das carteiras da PAY (5 dígitos), uma por método:
+# PAY_WALLET_EMOLA = "12345"             # (definem-se de preferência como variáveis no painel da Cloudflare)
+# PAY_WALLET_MKESH = "12345"
+# PAY_WALLET_CARD = "12345"
 # EMAIL_PROVIDER = "resend"                    # quando o envio de emails estiver configurado
 # EMAIL_FROM = "AVALGA <no-reply@avalga.com>"
 

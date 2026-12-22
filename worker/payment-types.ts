@@ -1,6 +1,6 @@
 import type { Bindings } from "./types";
 
-export type Method = "mpesa" | "emola" | "card";
+export type Method = "mpesa" | "emola" | "mkesh" | "card";
 /** Erro com mensagem segura para mostrar ao cliente. */
 export class PayError extends Error { constructor(message: string, public status: 400 | 409 | 422 | 429 = 422) { super(message); } }
 

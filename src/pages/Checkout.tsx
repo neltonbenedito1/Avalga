@@ -21,7 +21,7 @@ export function useMethods() {
 export function MethodPicker({ methods, method, setMethod, phone, setPhone }: { methods: string[]; method: string; setMethod: (m: string) => void; phone: string; setPhone: (p: string) => void }) {
   const x = useX(); const { lang } = useLang();
   const mm = method as MobileMethod, bad = method !== "card" && phone.trim() !== "" && !normalizeMobile(mm, phone);
-  const label: Record<string, string> = { mpesa: x.mpesa, emola: x.emola, card: x.card };
+  const label: Record<string, string> = { mpesa: x.mpesa, emola: x.emola, mkesh: x.mkesh, card: x.card };
   return (
     <fieldset className="methods"><legend>{x.payment}</legend>
       {methods.map((m) => <label key={m} className={`method ${method === m ? "on" : ""}`}><input type="radio" name="method" checked={method === m} onChange={() => setMethod(m)} />{label[m]}</label>)}

@@ -6,7 +6,11 @@ export type Bindings = {
   ADMIN_SETUP_TOKEN?: string;
   PAY_API_KEY?: string;          // segredo (sk_live_…) da PAY (pay.co.mz)
   PAY_MERCHANT_ID?: string;      // Merchant ID de 10 dígitos
-  PAY_WALLET_ID?: string;        // Wallet ID de 5 dígitos (opcional)
+  PAY_WALLET_MPESA?: string;     // ID (5 dígitos) da carteira M-Pesa
+  PAY_WALLET_EMOLA?: string;     // ID da carteira e-Mola
+  PAY_WALLET_MKESH?: string;     // ID da carteira mKesh
+  PAY_WALLET_CARD?: string;      // ID da carteira Visa/Mastercard
+  PAY_WALLET_ID?: string;        // carteira por defeito, se um método não tiver a sua
   PAY_API_BASE?: string;         // só para testes (por defeito https://pay.co.mz/api/public/v1)
   PAY_WEBHOOK_SECRET?: string;   // segredo do webhook (assinatura X-Pay-Signature)
   NETSHOP_API_KEY?: string;      // segredo (ns_live_…)
