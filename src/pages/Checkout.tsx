@@ -65,7 +65,7 @@ export default function Checkout() {
           {methods.sandbox && <p className="note sandbox">{x.sandbox}</p>}
           <MethodPicker methods={methods.methods} method={method} setMethod={setMethod} phone={phone} setPhone={setPhone} />
           {err && <p className="error" role="alert">{err}</p>}
-          <button className="btn wide" disabled={busy}>{x.payAmount(formatMoney(due, currency, lang))}</button>
+          <button className="btn wide" disabled={busy}>{method === "card" ? `${x.payCard} · ${formatMoney(due, currency, lang)}` : x.payAmount(formatMoney(due, currency, lang))}</button>
         </form>
       )}
     </section>

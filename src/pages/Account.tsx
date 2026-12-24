@@ -131,7 +131,7 @@ export function OrderDetail() {
         <form className="form" onSubmit={pay}>
           <MethodPicker methods={methods.methods} method={method} setMethod={setMethod} phone={phone} setPhone={setPhone} />
           {err && <p className="error" role="alert">{err}</p>}
-          <button className="btn wide" disabled={busy}>{x.payAmount(formatMoney(o.amountDueMinor, o.currency, lang))}</button>
+          <button className="btn wide" disabled={busy}>{method === "card" ? `${x.payCard} · ${formatMoney(o.amountDueMinor, o.currency, lang)}` : x.payAmount(formatMoney(o.amountDueMinor, o.currency, lang))}</button>
         </form>
       ) : <button className="btn" onClick={() => setPaying(true)}>{o.paidMinor > 0 ? x.payBalance : x.payNow}</button>)}
       <h3 className="sub">{x.downloads}</h3>
