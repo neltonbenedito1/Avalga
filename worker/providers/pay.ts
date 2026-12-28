@@ -74,8 +74,17 @@ export const pay: PaymentProvider = {
     if (input.email) body.customer_email = input.email;
     if (input.method === "card") { if (input.returnUrl.startsWith("https://")) body.return_url = input.returnUrl.replace("{order}", input.orderNumber); }
     else body.customer_contact = String(input.phone ?? "").replace(/\D/g, "");
-    const r = await fetch(`${base(env)}/charges`, { method: "POST", headers: headers(env, { "Idempotency-Key": input.paymentId }, walletFor(env, input.method)), body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
-    const j = (await r.json().catch(() => ({}))) as { data?: Charge; error?: string };
+    const send = async (b: Record<string, unknown>, key: string) => {
+      const r = await fetch(`${base(env)}/charges`, { method: "POST", headers: headers(env, { "Idempotency-Key": key }, walletFor(env, input.method)), body: JSON.stringify(b), signal: AbortSignal.timeout(20000) });
+      return { r, j: (await r.json().catch(() => ({}))) as { data?: Charge; error?: string } };
+    };
+    let { r, j } = await send(body, input.paymentId);
+    if (!r.ok && j.error === "invalid_return_url" && body.return_url) {
+      // a PAY recusou o URL de retorno (ex.: domínio *.workers.dev): cria a cobrança sem ele; o cliente conclui na página da PAY
+      console.error(`pay rejected return_url ${String(body.return_url)}; retrying without it`);
+      delete body.return_url;
+      ({ r, j } = await send(body, `${input.paymentId}-nr`));
+    }
     if (!r.ok) throw mapError(r.status, j);
     const d = j.data;
     if (!d?.reference) throw new Error("pay: resposta sem referência");
