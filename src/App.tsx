@@ -32,6 +32,7 @@ export default function App() {
           <Route index element={<Navigate to="/conta/configuracoes" replace />} />
           <Route path="encomendas" element={<Orders />} />
           <Route path="encomendas/:number" element={<OrderDetail />} />
+          <Route path="encomendas/:number/retorno" element={<OrderDetail />} />
           <Route path="configuracoes" element={<SettingsLayout />}>
             <Route index element={<Profile />} />
             <Route path="seguranca" element={<Security />} />

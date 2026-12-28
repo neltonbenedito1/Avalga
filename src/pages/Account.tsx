@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useX } from "../uiX";
 import { useAuth } from "../lib/auth";
@@ -100,7 +100,7 @@ type OrderFull = {
 };
 export function OrderDetail() {
   const { number } = useParams(); const { lang } = useLang(); const x = useX(); const { state } = useLocation() as { state?: { action?: string } };
-  const { user } = useAuth(); const { data: methods } = { data: useMethods() }; const [sp] = useSearchParams(); const returned = sp.get("retorno") === "1"; // regresso da página de pagamento (cartão)
+  const { user } = useAuth(); const { data: methods } = { data: useMethods() }; const returned = useLocation().pathname.endsWith("/retorno"); // regresso da página de pagamento (cartão)
   const [o, setO] = useState<OrderFull | null>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState("mpesa"); const [phone, setPhone] = useState(user?.phone ?? ""); const [paying, setPaying] = useState(false);
   useTitle(number ?? "");

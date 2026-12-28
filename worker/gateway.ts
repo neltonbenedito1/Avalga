@@ -20,7 +20,7 @@ export async function gatewayUrls(env: Bindings, origin: string, id: string, ord
   const base = (s.public_url || env.SITE_URL || origin).replace(/\/+$/, "");
   const secret = s[`pay_secret_${id}`] || "";
   const callback = s[`pay_callback_${id}`] || `${base}/api/webhooks/${id}${secret ? `/${secret}` : ""}`;
-  const ret = (s.pay_return_url || `${base}/conta/encomendas/{order}?retorno=1`).replace("{order}", order ?? "{order}");
+  const ret = (s.pay_return_url || `${base}/conta/encomendas/{order}/retorno`).replace("{order}", order ?? "{order}");
   return { base, callback, ret, hasSecret: !!secret, custom: s[`pay_callback_${id}`] || "" };
 }
 
