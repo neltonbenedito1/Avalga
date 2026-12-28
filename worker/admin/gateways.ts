@@ -20,7 +20,7 @@ export function gatewayRoutes(a: Hono<Env>) {
     }));
     const base = await gatewayUrls(c.env, origin, "x");
     const { results: logs } = await c.env.DB.prepare(`SELECT id, provider, ok, status, detail, created_at AS createdAt FROM webhook_log ORDER BY id DESC LIMIT 30`).all<{ ok: number }>();
-    return c.json({ activeProvider: c.env.PAYMENTS_PROVIDER || null, publicUrl: s.public_url ?? "", resolvedBase: base.base, returnUrl: s.pay_return_url ?? "", returnDefault: `${base.base}/conta/encomendas/{order}`, gateways, logs: logs.map((l) => ({ ...l, ok: !!l.ok })) });
+    return c.json({ activeProvider: c.env.PAYMENTS_PROVIDER || null, publicUrl: s.public_url ?? "", resolvedBase: base.base, returnUrl: s.pay_return_url ?? "", returnDefault: `${base.base}/conta/encomendas/{order}?retorno=1`, gateways, logs: logs.map((l) => ({ ...l, ok: !!l.ok })) });
   });
 
   a.put("/payments/config", S, async (c) => {

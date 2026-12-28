@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLang } from "../i18n";
 import { useX } from "../uiX";
 import { useAuth } from "../lib/auth";
@@ -100,7 +100,7 @@ type OrderFull = {
 };
 export function OrderDetail() {
   const { number } = useParams(); const { lang } = useLang(); const x = useX(); const { state } = useLocation() as { state?: { action?: string } };
-  const { user } = useAuth(); const { data: methods } = { data: useMethods() };
+  const { user } = useAuth(); const { data: methods } = { data: useMethods() }; const [sp] = useSearchParams(); const returned = sp.get("retorno") === "1"; // regresso da página de pagamento (cartão)
   const [o, setO] = useState<OrderFull | null>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState("mpesa"); const [phone, setPhone] = useState(user?.phone ?? ""); const [paying, setPaying] = useState(false);
   useTitle(number ?? "");
@@ -125,7 +125,8 @@ export function OrderDetail() {
       <h2 className="detail-title">{x.order} {o.number} <span className={`pill ${o.status}`}>{x.st[o.status] ?? o.status}</span></h2>
       <ul className="lines">{o.items.map((i) => <li key={i.slug}><div><Link to={`/loja/${i.slug}`}><b>{i.title}</b></Link>{i.paymentModel === "deposit" && <p className="note">{x.dueNow}: {formatMoney(i.dueNowMinor, o.currency, lang)}</p>}</div><b>{formatMoney(i.priceMinor, o.currency, lang)}</b></li>)}</ul>
       <dl className="sum"><dt>{x.total} <small>({x.vatIncluded})</small></dt><dd>{formatMoney(o.totalMinor, o.currency, lang)}</dd>{o.amountDueMinor > 0 && <><dt>{x.balance}</dt><dd><b>{formatMoney(o.amountDueMinor, o.currency, lang)}</b></dd></>}</dl>
-      {wait && <p className="note" role="status">{wait}</p>}
+      {returned && (o.hasPending ? <p className="note" role="status">{x.retWait}</p> : o.paidMinor > 0 ? <p className="note ok" role="status"><b>{x.retPaid}</b></p> : <p className="error" role="alert">{x.retFail}</p>)}
+      {wait && !returned && <p className="note" role="status">{wait}</p>}
       {o.sandbox && o.mockRef && <button className="btn ghost" onClick={simulate}>{x.simulate}</button>}
       {o.amountDueMinor > 0 && !o.hasPending && methods?.available && (paying ? (
         <form className="form" onSubmit={pay}>

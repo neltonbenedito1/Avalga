@@ -268,3 +268,4 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 @media (max-width: 560px) { .acct-menu { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; } }
 .lang-opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
 .subnav.sub { margin-top: 0; font-size: 13px; }
+.note.ok { padding: 12px 14px; border: 1px solid var(--terra); border-radius: 10px; color: var(--terra-ink); }
