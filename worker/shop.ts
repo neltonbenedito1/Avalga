@@ -84,7 +84,7 @@ async function startPayment(c: Context<Env>, orderId: string, method: string, ph
     }
     return c.json({ ok: true, orderNumber: o.number, action: r.action });
   } catch (e) {
-    console.error("payment init failed", e);
+    console.error(`payment init failed [${method}]: ${e instanceof Error ? e.message : String(e)}`);
     await c.env.DB.prepare(`UPDATE payments SET status = 'failed' WHERE id = ?`).bind(payId).run();
     if (e instanceof PayError) return c.json({ error: e.message }, e.status);
     return c.json({ error: "Não foi possível iniciar o pagamento. Tente novamente." }, 502);

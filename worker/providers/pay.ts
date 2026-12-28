@@ -35,7 +35,7 @@ function mapError(status: number, d: { error?: string }): Error {
   if (code === "rate_limited" || status === 429) return new PayError("Demasiados pedidos. Tente novamente dentro de instantes.", 429);
   if (code === "provider_unavailable" || code === "service_unavailable") return new PayError("O serviço de pagamento está indisponível de momento. Tente novamente dentro de instantes.");
   if (code === "idempotency_conflict") return new PayError("Este pagamento já foi iniciado com outros dados. Volte à encomenda e tente de novo.", 409);
-  return new Error(`pay ${status} ${code}`); // credenciais, carteira, rede…: fica no registo; o cliente vê uma mensagem genérica
+  return new Error(`pay ${status} ${code} ${String((d as { message?: string })?.message ?? "").slice(0, 200)}`.trim()); // credenciais, carteira, rede…: fica no registo; o cliente vê uma mensagem genérica
 }
 
 // Consulta uma cobrança pela referência (a API só documenta a pesquisa por referência)
