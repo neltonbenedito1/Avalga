@@ -270,9 +270,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .subnav.sub { margin-top: 0; font-size: 13px; }
 .note.ok { padding: 12px 14px; border: 1px solid var(--terra); border-radius: 10px; color: var(--terra-ink); }
 
-/* Cabeçalho sobre a hero: cor automática conforme a luminosidade da imagem */
-.header.on-light { --header-ink: #111; --logo-ink: #111; } .header.on-dark { --header-ink: #fff; --logo-ink: #fff; }
-.header { transition: background .25s, box-shadow .25s, color .25s; }
 
 /* Ajuste automático à largura do ecrã: nada ultrapassa a janela nem amplia desproporcionalmente */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; max-width: 100%; overflow-x: clip; }
