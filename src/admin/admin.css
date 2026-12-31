@@ -4,7 +4,7 @@
 .a-brand { padding: 0 10px 12px; } .a-brand .logo img { height: 34px; } .a-brand small { display: block; margin-top: 6px; font: 500 11px "Roboto"; opacity: .9; }
 .a-side nav { display: grid; gap: 2px; flex: 1; align-content: start; }
 .a-side nav a { padding: 9px 12px; border-radius: 8px; color: #fff; opacity: .92; } .a-side nav a:hover { background: rgba(255,255,255,.14); } .a-side nav a.active { background: #fff; color: var(--terra-d); font-weight: 600; }
-.a-user { padding: 10px; font-size: 12px; display: grid; gap: 4px; border-top: 1px solid rgba(255,255,255,.35); } .a-user .a-link { color: #fff; text-align: left; }
+.a-user { flex: none; position: sticky; bottom: 0; background: var(--terra); padding: 10px; font-size: 12px; display: grid; gap: 4px; border-top: 1px solid rgba(255,255,255,.35); } .a-user .a-link { color: var(--terra-d); background: #fff; text-decoration: none; text-align: center; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
 .a-main { padding: 22px clamp(14px, 3vw, 36px) 60px; min-width: 0; }
 .a-burger { display: none; }
 @media (max-width: 860px) {

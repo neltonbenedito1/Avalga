@@ -19,10 +19,9 @@ export default function SettingsPage() {
       <Notice ok={msg} err={err} />
       <h2>Câmbio</h2>
       <p>{data?.fx.fetchedAt ? <>Taxas reais actualizadas em <b>{fdate(data.fx.fetchedAt)}</b>{data.fx.live ? "" : " (desactualizadas: a verificar novamente…)"}.</> : <span className="a-err">Sem taxas reais disponíveis de momento: estão a ser usadas taxas de reserva. Tente actualizar.</span>}</p>
-      <p className="a-muted">Fonte: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a>, actualizada automaticamente. M-Pesa e e-Mola cobram sempre em MZN: se a moeda de exibição for outra, o valor é convertido para MZN no pagamento.</p>
       <button className="a-btn ghost" onClick={refresh}>Actualizar taxas agora</button>
       <h2>Emails</h2>
-      <p>{data?.email.configured ? <>Envio de emails activo (<b>{data.email.provider}</b>).</> : <span className="a-err">O envio de emails ainda não está configurado: os avisos aos clientes ficam em fila até configurar o fornecedor (ver docs/NOTIFICACOES.md).</span>}</p>
+      <p>{data?.email.configured ? <>Disponível (<b>{data.email.provider}</b>).</> : <span className="a-err">Indisponível.</span>}</p>
     </Page>
   );
 }
