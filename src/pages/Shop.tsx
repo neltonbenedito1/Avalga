@@ -10,6 +10,7 @@ import { formatMoney, useApi, useTaxonomy, useTitle, type Product } from "../lib
 import { SectionTitle } from "./Home";
 import { TaxonomyFilters } from "../components/TaxonomyFilters";
 import { WhatsApp } from "../components/Icons";
+import { Lightbox } from "../components/Lightbox";
 import NotFound from "./NotFound";
 
 const priceOf = (p: Product, cur: string) => p.prices[cur] ?? Object.values(p.prices)[0] ?? 0;
@@ -62,7 +63,7 @@ export function ShopDetail() {
   const { slug } = useParams(); const { lang } = useLang(); const u = useUi(); const { currency } = useCurrency();
   const { data, loading } = useApi("products", lang);
   const p = data?.find((x) => x.slug === slug);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(0); const [zoom, setZoom] = useState(false);
   const cart = useCart(); const x = useX(); const site = useSite();
   useTitle(p?.title ?? "");
   if (loading) return <section className="wrap"><p className="muted">{u.loading}</p></section>;
@@ -74,7 +75,8 @@ export function ShopDetail() {
       <Link to="/loja" className="back">← {u.back}</Link>
       <div className="detail-grid">
         <div>
-          <img className="detail-main" src={imgs[Math.min(active, imgs.length - 1)]} alt={p.title} />
+          <img className="detail-main zoomable" src={imgs[Math.min(active, imgs.length - 1)]} alt={p.title} onClick={() => setZoom(true)} />
+          {zoom && <Lightbox images={imgs} index={Math.min(active, imgs.length - 1)} alt={p.title} onIndex={setActive} onClose={() => setZoom(false)} />}
           {imgs.length > 1 && <div className="thumbs">{imgs.map((s, i) => <button key={s} onClick={() => setActive(i)} aria-label={`${p.title} ${i + 1}`} className={i === active ? "on" : ""}><img src={s} alt="" /></button>)}</div>}
         </div>
         <div>
