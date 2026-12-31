@@ -79,10 +79,32 @@ function Header() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   useEffect(() => setOpen(false), [pathname, hash]);
+  // sobre a hero (topo da página inicial): mede a luminosidade da faixa do cabeçalho na imagem activa
+  const overHero = home && !scrolled && !open;
+  const [tone, setTone] = useState<"light" | "dark" | null>(null);
+  useEffect(() => {
+    if (!overHero) { setTone(null); return; }
+    const measure = () => {
+      try {
+        const img = document.querySelector<HTMLImageElement>(".hero img.on") ?? document.querySelector<HTMLImageElement>(".hero img");
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const W = 64, H = 8, c = document.createElement("canvas"); c.width = W; c.height = H;
+        const g = c.getContext("2d"); if (!g) return;
+        const box = img.getBoundingClientRect(); const scale = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight) || 1;
+        const vw = box.width / scale, vh = Math.min(80, box.height) / scale; // faixa do topo visível (object-fit: cover, alinhada à esquerda)
+        g.drawImage(img, 0, (img.naturalHeight - box.height / scale) / 2, vw, vh, 0, 0, W, H);
+        const d = g.getImageData(0, 0, W, H).data; let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        setTone(sum / (d.length / 4) > 150 ? "light" : "dark");
+      } catch { /* imagem sem acesso a píxeis: mantém as cores do tema */ }
+    };
+    measure(); const t = window.setInterval(measure, 700); window.addEventListener("resize", measure);
+    return () => { clearInterval(t); window.removeEventListener("resize", measure); };
+  }, [overHero]);
   const active = (to: string) => (to === "/" ? home && !hash : to.startsWith("/#") ? home && hash === to.slice(1) : pathname.startsWith(to));
   return (
-    <header className={`header ${scrolled || open || !home ? "scrolled" : ""}`}>
-      <Link to="/" className="brand"><Logo /></Link>
+    <header className={`header ${scrolled || open || !home ? "scrolled" : ""} ${tone ? `on-${tone}` : ""}`}>
+      <Link to="/" className="brand"><Logo variant={tone === "light" ? "light" : tone === "dark" ? "dark" : "auto"} /></Link>
       <nav className={`nav ${open ? "open" : ""}`} aria-label="Principal">
         {NAV.map(([to], i) => <Link key={to} to={to} className={active(to) ? "active" : ""}>{t.nav[i]}</Link>)}
       </nav>
